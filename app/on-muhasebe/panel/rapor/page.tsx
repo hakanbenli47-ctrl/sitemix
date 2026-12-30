@@ -424,7 +424,8 @@ export default function OnMuhasebeRaporPage() {
   const yearRange = useMemo(() => workYearDateRange(workYear), [workYear]);
   const [raporTuru, setRaporTuru] = useState<RaporTuru>("stok");
   const [filtreler, setFiltreler] = useState<Filtreler>(() => varsayilanFiltreler(getBrowserWorkYear()));
-  const [raporHazir, setRaporHazir] = useState(false);
+  const [raporHazir, setRaporHazir] = useState(true);
+  const [cariGorunumu, setCariGorunumu] = useState<"stoksuz" | "stoklu">("stoksuz");
   const [seciliUrunId, setSeciliUrunId] = useState<string | null>(null);
   const [seciliCariId, setSeciliCariId] = useState<string | null>(null);
   const [seciliFisId, setSeciliFisId] = useState<string | null>(null);
@@ -1180,7 +1181,9 @@ export default function OnMuhasebeRaporPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 border-t border-slate-200 p-3 md:grid-cols-2 xl:grid-cols-6">
+          <details className="onm-disclosure m-3">
+            <summary>Gelişmiş filtreler · Cari, durum, kasa ve stok</summary>
+            <div className="grid gap-3 p-3 md:grid-cols-2 xl:grid-cols-6">
             {(raporTuru === "stok" || raporTuru === "cari" || raporTuru === "fatura" || raporTuru === "kasa") && (
               <label className="flex flex-col gap-1 xl:col-span-2">
                 <span className="text-[11px] font-black uppercase tracking-wide text-slate-400">Cari</span>
@@ -1326,7 +1329,8 @@ export default function OnMuhasebeRaporPage() {
                 </label>
               </>
             )}
-          </div>
+            </div>
+          </details>
         </section>
 
         {!raporHazir ? (
@@ -1525,12 +1529,30 @@ export default function OnMuhasebeRaporPage() {
   function renderCariRaporu() {
     return (
       <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 print:hidden">
+          <div>
+            <p className="text-sm font-bold text-slate-800">Cari raporu görünümü</p>
+            <p className="text-xs text-slate-500">Özet, yalnızca parasal hareketleri gösterir; ürün detaylı görünüm stok miktarlarını da gösterir.</p>
+          </div>
+          <div className="inline-flex gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Cari raporu görünümü">
+            <button type="button" aria-pressed={cariGorunumu === "stoksuz"} onClick={() => setCariGorunumu("stoksuz")}
+              className={cariGorunumu === "stoksuz" ? "rounded-md bg-white px-4 py-2 text-xs font-bold text-slate-950 shadow-sm" : "rounded-md px-4 py-2 text-xs font-semibold text-slate-600"}>
+              Stoksuz · Özet
+            </button>
+            <button type="button" aria-pressed={cariGorunumu === "stoklu"} onClick={() => setCariGorunumu("stoklu")}
+              className={cariGorunumu === "stoklu" ? "rounded-md bg-white px-4 py-2 text-xs font-bold text-slate-950 shadow-sm" : "rounded-md px-4 py-2 text-xs font-semibold text-slate-600"}>
+              Stoklu · Ürün detaylı
+            </button>
+          </div>
+        </div>
         <RaporTablo
-          headers={["Cari", "Tür", "Satış", "Alış", "Satılan", "Alınan", "Tahsilat", "Ödeme", "Bakiye", "Son İşlem"]}
-          minWidth="1120px"
+          headers={cariGorunumu === "stoklu"
+            ? ["Cari", "Tür", "Satış", "Alış", "Satılan", "Alınan", "Tahsilat", "Ödeme", "Bakiye", "Son İşlem"]
+            : ["Cari", "Tür", "Satış", "Alış", "Tahsilat", "Ödeme", "Bakiye", "Son İşlem"]}
+          minWidth={cariGorunumu === "stoklu" ? "1120px" : "860px"}
         >
           {cariRaporSatirlari.length === 0 ? (
-            <TabloBos colSpan={10} mesaj="Seçilen filtrelere göre cari hareketi bulunamadı." />
+            <TabloBos colSpan={cariGorunumu === "stoklu" ? 10 : 8} mesaj="Seçilen filtrelere göre cari hareketi bulunamadı." />
           ) : (
             cariRaporSatirlari.map((satir) => {
               const aktif = seciliCariId === satir.cari.id;
@@ -1549,8 +1571,12 @@ export default function OnMuhasebeRaporPage() {
                   </td>
                   <td className="px-3 py-2 text-right align-top text-sm font-black">{formatMoney(satir.satisToplam)}</td>
                   <td className="px-3 py-2 text-right align-top text-sm font-black">{formatMoney(satir.alisToplam)}</td>
-                  <td className="px-3 py-2 text-right align-top text-sm font-bold">{formatNumber(satir.satilanMiktar)}</td>
-                  <td className="px-3 py-2 text-right align-top text-sm font-bold">{formatNumber(satir.alinanMiktar)}</td>
+                  {cariGorunumu === "stoklu" ? (
+                    <>
+                      <td className="px-3 py-2 text-right align-top text-sm font-bold">{formatNumber(satir.satilanMiktar)}</td>
+                      <td className="px-3 py-2 text-right align-top text-sm font-bold">{formatNumber(satir.alinanMiktar)}</td>
+                    </>
+                  ) : null}
                   <td className="px-3 py-2 text-right align-top text-sm font-bold text-emerald-700">{formatMoney(satir.tahsilatToplam)}</td>
                   <td className="px-3 py-2 text-right align-top text-sm font-bold text-red-700">{formatMoney(satir.odemeToplam)}</td>
                   <td className="px-3 py-2 text-right align-top text-sm font-black">{formatMoney(satir.cari.bakiye)}</td>
@@ -1563,7 +1589,8 @@ export default function OnMuhasebeRaporPage() {
 
         {seciliCari ? (
           <DetayPanel title={seciliCari.unvan} subtitle={`${seciliCari.cari_kodu} · Güncel bakiye: ${formatMoney(seciliCari.bakiye)}`}>
-            <div className="grid gap-3 xl:grid-cols-3">
+            <div className={cariGorunumu === "stoklu" ? "grid gap-3 xl:grid-cols-3" : "grid gap-3 xl:grid-cols-2"}>
+              {cariGorunumu === "stoklu" ? (
               <DetayBlok title="Ürün özeti">
                 <MiniTablo headers={["Ürün", "Satılan", "Alınan", "Satış", "Alış"]} minWidth="680px">
                   {seciliCariUrunOzetleri.length === 0 ? (
@@ -1584,6 +1611,7 @@ export default function OnMuhasebeRaporPage() {
                   )}
                 </MiniTablo>
               </DetayBlok>
+              ) : null}
 
               <DetayBlok title="Fiş hareketleri">
                 <MiniTablo headers={["Tarih", "Fiş", "Tür", "Toplam"]} minWidth="540px">

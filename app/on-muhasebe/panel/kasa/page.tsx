@@ -358,6 +358,7 @@ export default function KasaPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [showAccountForm, setShowAccountForm] = useState(false);
+  const [islemFormAcik, setIslemFormAcik] = useState(false);
   const [cariArama, setCariArama] = useState("");
   const [hareketFiltresi, setHareketFiltresi] = useState<HareketFiltresi>("son10");
   const [tahsilatFisOnizleme, setTahsilatFisOnizleme] = useState<KasaHareketView | null>(null);
@@ -753,6 +754,7 @@ export default function KasaPage() {
       }
 
       setSuccessMessage("Kasa işlemi kaydedildi.");
+      setIslemFormAcik(false);
       setCariArama("");
       setForm((current) => ({
         ...current,
@@ -1038,51 +1040,22 @@ export default function KasaPage() {
             >
               Yenile
             </button>
-            {canManageAccounts ? (
-              <button
-              type="button"
-              onClick={() => setShowAccountForm((value) => !value)}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-slate-800"
-            >
-              Hesap Ekle
-              </button>
-            ) : null}
           </div>
         </div>
       </header>
 
       <section className="mx-auto max-w-7xl px-5 py-6 lg:px-8 lg:py-8">
-        <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl shadow-slate-300 sm:p-8">
-          <div className="absolute right-[-90px] top-[-90px] h-64 w-64 rounded-full bg-emerald-500/30 blur-3xl" />
-          <div className="absolute bottom-[-110px] left-[-80px] h-64 w-64 rounded-full bg-cyan-500/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">Kasa Yönetimi</p>
-              <h1 className="mt-3 text-3xl font-black tracking-[-0.05em] sm:text-5xl">
-                Nakit, banka ve cari tahsilatları
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm font-bold leading-6 text-white/60">
-                Tahsilat ve ödeme işlemleri kasa hareketi oluşturur. Cari seçiliyse bakiye otomatik güncellenir.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[460px]">
-              <div className="rounded-[1.35rem] bg-white/10 p-4">
-                <p className="text-xs font-black text-white/40">Toplam Kasa</p>
-                <p className="mt-2 text-2xl font-black text-white">{paraFormatla(ozet.toplam)}</p>
-              </div>
-              <div className="rounded-[1.35rem] bg-white/10 p-4">
-                <p className="text-xs font-black text-white/40">Bugün Net</p>
-                <p className="mt-2 text-2xl font-black text-white">
-                  {paraFormatla(ozet.bugunGiris - ozet.bugunCikis)}
-                </p>
-              </div>
-            </div>
+        <div className="onm-compact-hero flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div><h1 className="font-bold">Kasa ve Banka</h1><p className="mt-1 text-sm text-slate-500">Para giriş çıkışları, tahsilatlar ve ödemeler.</p></div>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <div><span className="block text-xs text-slate-500">Toplam bakiye</span><strong className="text-base">{paraFormatla(ozet.toplam)}</strong></div>
+            <div><span className="block text-xs text-slate-500">Bugün net</span><strong className="text-base">{paraFormatla(ozet.bugunGiris - ozet.bugunCikis)}</strong></div>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <details className="onm-disclosure mt-4">
+          <summary>Kasa dağılımı ve günlük hareket özeti</summary>
+          <div className="onm-disclosure-body grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-[1.6rem] bg-white p-5 shadow-lg shadow-slate-200">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Nakit</p>
             <p className="mt-3 text-2xl font-black tracking-[-0.05em]">{paraFormatla(ozet.nakit)}</p>
@@ -1099,7 +1072,8 @@ export default function KasaPage() {
             <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Bugün Çıkış</p>
             <p className="mt-3 text-2xl font-black tracking-[-0.05em] text-red-600">{paraFormatla(ozet.bugunCikis)}</p>
           </div>
-        </div>
+          </div>
+        </details>
 
         {successMessage ? (
           <div className="mt-5 rounded-[1.5rem] bg-emerald-50 p-4 text-sm font-black text-emerald-700">
@@ -1113,8 +1087,16 @@ export default function KasaPage() {
           </div>
         ) : null}
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-          <div className="rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold text-slate-900">Kasa hareketleri</h2>
+          <button type="button" onClick={() => setIslemFormAcik((current) => !current)}
+            className="min-h-11 rounded-lg bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800">
+            {islemFormAcik ? "Formu Kapat" : "+ Yeni Hareket"}
+          </button>
+        </div>
+        <div className="mt-4 space-y-5">
+          {islemFormAcik ? (
+          <div className="rounded-[2rem] border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-600">Yeni İşlem</p>
@@ -1335,6 +1317,11 @@ export default function KasaPage() {
                 </div>
               ) : null}
 
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => setIslemFormAcik(false)}
+                  className="min-h-[48px] rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700">
+                  Vazgeç
+                </button>
               <button
                 type="submit"
                 disabled={isSaving}
@@ -1342,16 +1329,27 @@ export default function KasaPage() {
               >
                 {isSaving ? "Kaydediliyor..." : "İşlemi Kaydet"}
               </button>
+              </div>
             </form>
           </div>
+          ) : null}
 
           <div className="grid gap-5">
+            <details className="onm-disclosure">
+              <summary>Nakit ve banka hesapları · Yönetim</summary>
+              <div className="onm-disclosure-body">
             <div className="rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Hesaplar</p>
-                  <h2 className="mt-2 text-2xl font-black tracking-[-0.05em]">Nakit ve Banka</h2>
+                  <h2 className="mt-2 text-xl font-bold">Hesaplar</h2>
                 </div>
+                {canManageAccounts ? (
+                  <button type="button" onClick={() => setShowAccountForm((value) => !value)}
+                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                    {showAccountForm ? "Yeni hesabı kapat" : "+ Hesap Ekle"}
+                  </button>
+                ) : null}
               </div>
 
               {showAccountForm && canManageAccounts ? (
@@ -1431,6 +1429,8 @@ export default function KasaPage() {
                 ))}
               </div>
             </div>
+              </div>
+            </details>
 
             <div className="rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-6">
               <div className="flex flex-col gap-4">

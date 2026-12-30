@@ -885,43 +885,20 @@ export default function CariPage() {
       </header>
 
       <section className="mx-auto max-w-7xl px-5 py-6 lg:px-8 lg:py-8">
-        <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl shadow-slate-300 sm:p-8">
-          <div className="absolute right-[-90px] top-[-90px] h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl" />
-          <div className="absolute bottom-[-110px] left-[-80px] h-64 w-64 rounded-full bg-cyan-500/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">
-                Cari Yönetimi
-              </p>
-              <h1 className="mt-3 text-3xl font-black tracking-[-0.05em] sm:text-5xl">
-                Müşteri ve tedarikçi kayıtları
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm font-bold leading-6 text-white/60">
-                Cari kartları tek tek eklenebilir veya hızlı toplu giriş ekranından
-                birden fazla cari aynı anda kaydedilebilir. Tahsilat, ödeme, satış
-                ve alış işlemleri eklendikçe bakiye alanı otomatik güncellenir.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[460px]">
-              <div className="rounded-[1.35rem] bg-white/10 p-4">
-                <p className="text-xs font-black text-white/40">Tahsil Edilecek</p>
-                <p className="mt-2 text-2xl font-black text-white">
-                  {paraFormatla(ozet.tahsilEdilecek)}
-                </p>
-              </div>
-              <div className="rounded-[1.35rem] bg-white/10 p-4">
-                <p className="text-xs font-black text-white/40">Ödenecek</p>
-                <p className="mt-2 text-2xl font-black text-white">
-                  {paraFormatla(ozet.odenecek)}
-                </p>
-              </div>
-            </div>
+        <div className="onm-compact-hero flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="font-bold">Cari Hesaplar</h1>
+            <p className="mt-1 text-sm text-slate-500">Müşteri, tedarikçi, alacak ve borç kayıtları.</p>
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <div><span className="block text-xs text-slate-500">Tahsil edilecek</span><strong className="text-base text-emerald-700">{paraFormatla(ozet.tahsilEdilecek)}</strong></div>
+            <div><span className="block text-xs text-slate-500">Ödenecek</span><strong className="text-base text-red-700">{paraFormatla(ozet.odenecek)}</strong></div>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <details className="onm-disclosure mt-4">
+          <summary>Cari sayıları ve detaylı özet</summary>
+          <div className="onm-disclosure-body grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-[1.6rem] bg-white p-5 shadow-lg shadow-slate-200">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">
               Toplam Cari
@@ -954,7 +931,8 @@ export default function CariPage() {
               {ozet.tedarikci}
             </p>
           </div>
-        </div>
+          </div>
+        </details>
 
         {message ? (
           <div className="mt-5 rounded-[1.5rem] bg-emerald-50 p-4 text-sm font-black text-emerald-700">
@@ -1295,6 +1273,9 @@ export default function CariPage() {
               </div>
             ) : null}
 
+            <details className="onm-disclosure mt-5">
+              <summary>Cari kartı kullanım bilgileri ve destek</summary>
+              <div className="onm-disclosure-body">
             <div className="mt-5 grid gap-3 rounded-[1.5rem] bg-indigo-50 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
               <p className="text-sm font-bold leading-6 text-indigo-800">
                 Müşteri için “Müşteri”, tedarikçi için “Tedarikçi” seç. Açılış
@@ -1310,6 +1291,9 @@ export default function CariPage() {
                 Cari eklerken destek al
               </a>
             </div>
+
+              </div>
+            </details>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2">
@@ -1347,6 +1331,9 @@ export default function CariPage() {
                 />
               </label>
 
+              <details className="onm-disclosure md:col-span-2 lg:col-span-4">
+                <summary>İletişim, adres ve vergi bilgileri</summary>
+                <div className="onm-disclosure-body grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2">
                 <span className="text-xs font-black text-slate-500">Yetkili</span>
                 <input
@@ -1427,6 +1414,9 @@ export default function CariPage() {
                 />
               </label>
 
+                </div>
+              </details>
+
              <label className="grid gap-2">
   <span className="text-xs font-black text-slate-500">Açılış Bakiyesi</span>
   <div className="relative">
@@ -1468,6 +1458,9 @@ export default function CariPage() {
                 </select>
               </label>
 
+              <details className="onm-disclosure md:col-span-2 lg:col-span-4">
+                <summary>Vade, risk limiti ve diğer notlar</summary>
+                <div className="onm-disclosure-body grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2">
                 <span className="text-xs font-black text-slate-500">Vade Günü</span>
                 <input
@@ -1507,6 +1500,8 @@ export default function CariPage() {
                   placeholder="Cari hakkında özel not"
                 />
               </label>
+                </div>
+              </details>
             </div>
 
             <label className="mt-5 flex items-center gap-3 rounded-[1.5rem] bg-slate-50 p-4 text-sm font-black text-slate-700">
@@ -1601,7 +1596,7 @@ export default function CariPage() {
             </div>
           ) : (
             <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[980px] border-separate border-spacing-y-3 text-left">
+              <table className="w-full min-w-[900px] border-separate border-spacing-y-1 text-left">
                 <thead>
                   <tr className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
                     <th className="px-4 py-2">Cari</th>
@@ -1715,12 +1710,6 @@ export default function CariPage() {
           )}
         </div>
 
-        <div className="mt-5 rounded-[1.7rem] bg-white p-5 text-sm font-bold leading-6 text-slate-500 shadow-lg shadow-slate-200">
-          <span className="font-black text-slate-950">Not:</span> Bu ekranda cari
-          kartı, açılış bakiyesi ve hızlı toplu cari girişi yönetilir. Tahsilat,
-          ödeme, satış ve alış hareketleri sıradaki Kasa ve Fatura / Fiş
-          modülleri eklendikçe cari bakiyesine otomatik yansıyacak.
-        </div>
       </section>
 
       <div className="fixed bottom-5 right-5 z-30 flex flex-col gap-2 lg:hidden">

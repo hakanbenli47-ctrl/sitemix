@@ -948,57 +948,17 @@ export default function OnMuhasebePanelPage() {
       ) : null}
 
     <section className="mx-auto max-w-7xl px-4 py-4 sm:px-5 sm:py-6 lg:px-8 lg:py-8">
-        <div>
-          <div className="relative min-h-[270px] overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl shadow-slate-300 sm:min-h-[330px] sm:p-9 lg:p-12">
-            <div className="absolute right-[-90px] top-[-90px] h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl" />
-            <div className="absolute bottom-[-110px] left-[-80px] h-64 w-64 rounded-full bg-cyan-500/20 blur-3xl" />
-            <div className="relative">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-indigo-300">
-                İşletmenizin kontrol merkezi
-              </p>
-              <h1 className="mt-4 max-w-5xl break-words text-4xl font-black tracking-[-0.055em] sm:text-6xl lg:text-7xl">
-                Sitemix Ön Muhasebe
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm font-bold leading-6 text-white/55 sm:text-base sm:leading-7">
-                Cari, stok, kasa ve fiş işlemlerinizi tek merkezden yönetin.
-                Finansal analizleriniz siz açana kadar gizli tutulur.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-2">
-                <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-black text-white/75">{company.name}</span>
-                <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-black text-white/75">{data.workYear} çalışma dönemi</span>
-              </div>
-            </div>
+        <div className="onm-compact-hero flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-950">Genel Bakış</h1>
+            <p className="mt-1 text-sm text-slate-500">{company.name} · {data.workYear} çalışma dönemi</p>
           </div>
-
-          <div className="hidden rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
-                  Gizli özet
-                </p>
-                <h2 className="mt-2 text-2xl font-black tracking-[-0.05em]">
-                  Önemli Bilgiler
-                </h2>
-              </div>
-              <span className="rounded-full bg-indigo-50 px-4 py-2 text-xs font-black text-indigo-700">
-                {trialDaysLeft} gün
-              </span>
-            </div>
-
-            <div className="mt-5 rounded-[1.35rem] bg-slate-100 p-5">
-              <p className="text-sm font-black text-slate-800">Mahremiyet öncelikli görünüm</p>
-              <p className="mt-2 text-xs font-bold leading-5 text-slate-500">
-                Kasa, cari, satış ve stok özetleri yalnızca Detayları Göster
-                düğmesine bastığınızda açılır.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIntroOpen(true)}
-              className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-slate-100 px-5 text-xs font-black text-slate-700 transition hover:bg-slate-200"
-            >
-              Kullanım Rehberini Aç
-            </button>
+          <div className="flex flex-wrap gap-2">
+            {data.permissions.rapor ? (
+              <Link href="/on-muhasebe/panel/rapor" className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">Raporlar</Link>
+            ) : null}
+            <button type="button" onClick={() => setIntroOpen(true)}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">Kullanım rehberi</button>
           </div>
         </div>
 
@@ -1008,33 +968,15 @@ export default function OnMuhasebePanelPage() {
             <p className="mt-1 text-xs font-bold text-slate-500">Yeni kayıt ve günlük işlemler için hızlı başlangıç.</p>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {visibleQuickActions.map((action) => (
-            <Link
-              key={action.title}
-              href={action.href}
-              prefetch
-              title={action.desc}
-              aria-label={`${action.title}: ${action.desc}`}
-              className="group rounded-[1.25rem] bg-white p-3 shadow-lg shadow-slate-200 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-300 sm:rounded-[1.6rem] sm:p-5"
-            >
-              <div
-                className={[
-                  "mb-3 flex h-9 w-9 items-center justify-center rounded-xl text-[11px] font-black text-white sm:mb-5 sm:h-11 sm:w-11 sm:rounded-2xl sm:text-sm",
-                  action.tone,
-                ].join(" ")}
-              >
-                {action.icon}
+            <Link key={action.title} href={action.href} prefetch title={action.desc}
+              className="group flex min-h-16 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 transition hover:border-indigo-300 hover:bg-slate-50">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">{action.title}</p>
+                <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">{action.desc}</p>
               </div>
-              <p className="text-sm font-black tracking-[-0.04em] sm:text-xl">
-                {action.title}
-              </p>
-              <p className="mt-1 hidden text-xs font-bold leading-5 text-slate-500 sm:block">
-                {action.desc}
-              </p>
-              <span className="mt-3 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-600 transition group-hover:bg-slate-950 group-hover:text-white sm:mt-5 sm:px-3 sm:text-xs">
-                Başla
-              </span>
+              <span aria-hidden="true" className="text-base text-slate-400 group-hover:text-indigo-600">›</span>
             </Link>
           ))}
         </div>
@@ -1042,17 +984,17 @@ export default function OnMuhasebePanelPage() {
         <button
           type="button"
           onClick={() => setDetailsOpen((current) => !current)}
-          className="mt-5 flex min-h-[64px] w-full items-center justify-between rounded-[1.5rem] bg-indigo-600 px-5 text-left text-white shadow-xl shadow-indigo-200 transition hover:bg-indigo-700 sm:px-7"
+          className="mt-5 flex min-h-14 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-5 text-left text-slate-900 transition hover:bg-slate-50"
         >
           <span>
             <span className="block text-sm font-black sm:text-base">
               {detailsOpen ? "Detaylı Analizleri Gizle" : "Detaylı Analizleri Aç"}
             </span>
-            <span className="mt-1 block text-[11px] font-bold text-white/65 sm:text-xs">
+            <span className="mt-1 block text-[11px] text-slate-500 sm:text-xs">
               Günlük, haftalık ve aylık finansal görünümü inceleyin
             </span>
           </span>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-xl font-black">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xl font-semibold">
             {detailsOpen ? "−" : "+"}
           </span>
         </button>
