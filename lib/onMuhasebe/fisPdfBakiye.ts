@@ -11,6 +11,11 @@ export type PdfCariHareket = {
   alacak_tutar: number | null;
 };
 
+export type PdfKasaHareket = {
+  hareket_turu: "tahsilat" | "odeme";
+  tutar: number;
+};
+
 export type PdfFisBilgisi = {
   fis_no: string;
   fis_turu: "satis" | "alis";
@@ -45,6 +50,7 @@ export function pdfBakiyeOzetiniHesapla(
   acilisBakiyesi: number,
   acilisBakiyeTipi: string,
   hareketler: PdfCariHareket[],
+  kasaHareketleri: PdfKasaHareket[] = [],
 ): PdfBakiyeOzeti {
   const acilis = acilisBakiyeTipi === "borclu"
     ? kurusaCevir(acilisBakiyesi)
@@ -85,6 +91,22 @@ export function pdfBakiyeOzetiniHesapla(
     ) {
       fisHareketiSayisi += 1;
       fisHareketiNet += net;
+    }
+  }
+
+  // Tahsilat kasa modülünden kaydedilir. Cari hareketindeki "hareket_turu"
+  // sürüme göre farklı kalabildiğinden, PDF'nin tahsilat satırını doğrudan
+  // tamamlanan kasa hareketleriyle doldururuz. Gün sonu bakiye ise yalnızca
+  // cari hareketlerinin netinden hesaplanır: tahsilat iki kez düşülmez.
+  // Kasa kaydı yoksa eski cari hareket sınıflandırması korunur.
+  if (kasaHareketleri.length > 0) {
+    tahsilat = 0;
+    odeme = 0;
+    for (const hareket of kasaHareketleri) {
+      const tutar = kurusaCevir(hareket.tutar);
+      if (tutar < 0) throw new Error("Kasa hareketinde negatif tutar bulundu.");
+      if (hareket.hareket_turu === "tahsilat") tahsilat += tutar;
+      if (hareket.hareket_turu === "odeme") odeme += tutar;
     }
   }
 
