@@ -1496,8 +1496,6 @@ setForm({
                   <p className="self-end text-xs leading-5 text-slate-500">Tahsilat ve ödemeler Kasa bölümünden işlenir.</p>
                 </div>
 
-                </div>
-
                 <div className="mt-5 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
@@ -1883,8 +1881,6 @@ setForm({
                     </div>
                   </details>
                 </div>
-              </div>
-            ))}                </div>
               </div>
             ))}
           </div>
