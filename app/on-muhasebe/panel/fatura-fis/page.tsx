@@ -1452,7 +1452,6 @@ setForm({
         {formAcik ? (
         <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(285px,0.45fr)]">
           <section>
-            {formAcik ? (
               <form onSubmit={fisiKaydet} className="rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
@@ -1714,7 +1713,6 @@ setForm({
                   </button>
                 </div>
               </form>
-            )}
           </section>
 
           <aside className="space-y-5">
