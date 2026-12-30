@@ -1319,25 +1319,15 @@ setForm({
             >
               Yenile
             </button>
-            <button
-              type="button"
-              onClick={() => fisOlusturmaAc("satis")}
-              className="hidden min-h-11 items-center justify-center rounded-full bg-violet-600 px-5 text-xs font-black text-white transition hover:bg-violet-700 sm:inline-flex"
-            >
-              Satış Fişi
-            </button>
-            <button
-              type="button"
-              onClick={() => fisOlusturmaAc("alis")}
-              className="hidden min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-slate-800 sm:inline-flex"
-            >
-              Alış Fişi
-            </button>
+            {formAcik ? <span className="text-xs font-semibold text-slate-500">Fiş düzenleme ekranı</span> : null}
           </div>
         </div>
       </header>
 
       <section className="mx-auto max-w-7xl px-5 py-6 lg:px-8 lg:py-8">
+        <details className="onm-disclosure">
+          <summary>Dönem özetleri · Bugün / Ay / Yıl</summary>
+          <div className="onm-disclosure-body">
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="rounded-[2rem] bg-slate-950 p-5 text-white shadow-xl shadow-slate-300">
             <p className="text-xs font-black uppercase tracking-[0.18em] text-white/40">Bugün</p>
@@ -1392,34 +1382,20 @@ setForm({
             </div>
           </div>
         </div>
-
-        <div className="mt-5 rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-600">Alış / Satış Fişi</p>
-              <h1 className="mt-2 text-3xl font-black tracking-[-0.05em] sm:text-4xl">Stok ve cari hareketi aynı kayıtla oluşur</h1>
-              <p className="mt-3 max-w-3xl text-sm font-bold leading-6 text-slate-500">
-                Bu ekranda sadece fiş oluşturulur. Nakit tahsilat ve ödeme işlemleri kasa ekranından yapılır. Böylece satış/alış kaydı ile para hareketi birbirine karışmaz.
-              </p>
-            </div>
-
-            <div className="grid gap-2 sm:grid-cols-2 lg:min-w-[360px]">
-              <button
-                type="button"
-                onClick={() => fisOlusturmaAc("satis")}
-                className="min-h-14 rounded-2xl bg-violet-600 px-5 text-sm font-black text-white shadow-lg shadow-violet-100 transition hover:bg-violet-700"
-              >
-                Satış Fişi Oluştur
-              </button>
-              <button
-                type="button"
-                onClick={() => fisOlusturmaAc("alis")}
-                className="min-h-14 rounded-2xl bg-slate-950 px-5 text-sm font-black text-white transition hover:bg-slate-800"
-              >
-                Alış Fişi Oluştur
-              </button>
-            </div>
           </div>
+        </details>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-950">Alış / Satış Fişleri</h1>
+            <p className="mt-1 text-sm text-slate-500">Fişleri görüntüleyin, yeni kayıt oluşturun veya mevcut fişi düzenleyin.</p>
+          </div>
+          {!formAcik ? (
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => fisOlusturmaAc("satis")} className="min-h-11 rounded-lg bg-violet-700 px-5 text-sm font-semibold text-white hover:bg-violet-800">+ Satış Fişi</button>
+              <button type="button" onClick={() => fisOlusturmaAc("alis")} className="min-h-11 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-800 hover:bg-slate-50">+ Alış Fişi</button>
+            </div>
+          ) : null}
         </div>
 
         {successMessage ? (
@@ -1473,33 +1449,10 @@ setForm({
           </div>
         ) : null}
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
+        {formAcik ? (
+        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(285px,0.45fr)]">
           <section>
-            {!formAcik ? (
-              <div className="rounded-[2rem] bg-white p-8 text-center shadow-xl shadow-slate-200">
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Yeni Kayıt</p>
-                <h2 className="mt-3 text-2xl font-black tracking-[-0.05em]">Fiş oluşturmak için işlem türü seç</h2>
-                <p className="mx-auto mt-3 max-w-xl text-sm font-bold leading-6 text-slate-500">
-                  Kaydettiğin fiş stok hareketini ve cari bakiyeyi işler. Kayıt sonrası form otomatik kapanır ve temizlenir.
-                </p>
-                <div className="mx-auto mt-6 grid max-w-xl gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => fisOlusturmaAc("satis")}
-                    className="min-h-16 rounded-2xl bg-violet-600 px-5 text-sm font-black text-white shadow-lg shadow-violet-100 transition hover:bg-violet-700"
-                  >
-                    Satış Fişi Oluştur
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fisOlusturmaAc("alis")}
-                    className="min-h-16 rounded-2xl bg-slate-950 px-5 text-sm font-black text-white transition hover:bg-slate-800"
-                  >
-                    Alış Fişi Oluştur
-                  </button>
-                </div>
-              </div>
-            ) : (
+            {formAcik ? (
               <form onSubmit={fisiKaydet} className="rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
@@ -1516,29 +1469,15 @@ setForm({
                   </button>
                 </div>
 
-                <div className="mt-5 grid gap-2 sm:grid-cols-2">
-                  {(["satis", "alis"] as FisTuru[]).map((fisTuru) => {
-                    const aktif = form.fis_turu === fisTuru;
-
-                    return (
-                      <button
-                        key={fisTuru}
-                        type="button"
-                        onClick={() => fisTuruSec(fisTuru)}
-                        className={[
-                          "rounded-[1.25rem] border px-4 py-4 text-left transition",
-                          aktif
-                            ? "border-violet-600 bg-violet-600 text-white shadow-lg shadow-violet-100"
-                            : "border-slate-200 bg-slate-50 text-slate-700 hover:border-violet-300",
-                        ].join(" ")}
-                      >
-                        <span className="block text-sm font-black">{fisEtiketleri[fisTuru]}</span>
-                        <span className={aktif ? "mt-1 block text-xs font-bold text-white/70" : "mt-1 block text-xs font-bold text-slate-400"}>
-                          {fisTuru === "satis" ? "Stok düşer, cari borçlanır" : "Stok artar, firma borçlanır"}
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Fiş türü">
+                  {(["satis", "alis"] as FisTuru[]).map((fisTuru) => (
+                    <button key={fisTuru} type="button" onClick={() => fisTuruSec(fisTuru)} aria-pressed={form.fis_turu === fisTuru}
+                      className={form.fis_turu === fisTuru
+                        ? "rounded-lg bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white"
+                        : "rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700"}>
+                      {fisEtiketleri[fisTuru]}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -1554,11 +1493,9 @@ setForm({
                     />
                   </label>
 
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-black uppercase tracking-[0.12em] text-slate-400">Fiş Bakiyesi</p>
-                    <p className="mt-2 text-sm font-bold text-slate-500">Nakit/tahsilat bu ekranda işlenmez.</p>
-                    <p className="mt-1 text-xs font-bold text-slate-400">Kasa işlemi gerekiyorsa kasa modülünden makbuz oluştur.</p>
-                  </div>
+                  <p className="self-end text-xs leading-5 text-slate-500">Tahsilat ve ödemeler Kasa bölümünden işlenir.</p>
+                </div>
+
                 </div>
 
                 <div className="mt-5 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4">
@@ -1744,6 +1681,9 @@ setForm({
                   Satır Ekle
                 </button>
 
+                <details className="onm-disclosure mt-5">
+                  <summary>Fiş notu / ek açıklama</summary>
+                  <div className="onm-disclosure-body">
                 <label className="mt-5 block">
                   <span className="text-xs font-black uppercase tracking-[0.12em] text-slate-400">Not</span>
                   <textarea
@@ -1754,6 +1694,9 @@ setForm({
                     className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold outline-none transition focus:border-violet-400 focus:bg-white"
                   />
                 </label>
+
+                  </div>
+                </details>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <button
@@ -1796,7 +1739,9 @@ setForm({
                 </div>
               </div>
 
-              <div className="mt-5 rounded-[1.5rem] border border-slate-200 p-4">
+              <details className="onm-disclosure mt-5">
+                <summary>Cari bakiye etkisini görüntüle</summary>
+                <div className="onm-disclosure-body">
                 <p className="text-xs font-black uppercase tracking-[0.12em] text-slate-400">Cari Bakiye</p>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <div>
@@ -1814,90 +1759,19 @@ setForm({
                     <p className="mt-1 text-lg font-black">{paraFormatla(Math.abs(toplamlar.yeniBakiye))}</p>
                   </div>
                 </div>
-              </div>
+                </div>
+              </details>
             </div>
 
-            <div className="rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Son Fişler</p>
-              <div className="mt-4 space-y-3">
-                {sonFisler.length === 0 ? (
-                  <p className="rounded-[1.25rem] bg-slate-50 p-4 text-sm font-bold text-slate-500">Henüz fiş yok.</p>
-                ) : null}
-
-                {sonFisler.map((fis) => (
-                  <div key={fis.id} className="rounded-[1.35rem] border border-slate-200 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-black text-slate-950">{fis.fis_no}</p>
-                        <p className="mt-1 text-xs font-bold text-slate-400">
-                          {fisEtiketleri[fis.fis_turu]} · {tarihFormatla(fis.fis_tarihi)} · {fis.durum === "iptal" ? "İptal" : "Aktif"}
-                        </p>
-                        <p className="mt-1 text-xs font-bold text-slate-500">{fis.cari?.unvan || "-"}</p>
-                        {fis.lastEdit ? (
-                          <p className="mt-1 text-xs font-black text-amber-600">
-                            Son düzenleyen: {fis.lastEdit.actorName} · {tarihFormatla(fis.lastEdit.createdAt)}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-black">{paraFormatla(Number(fis.genel_toplam || 0))}</p>
-                        <p className="mt-1 text-xs font-bold text-slate-400">
-                          Bakiye: {paraFormatla(Math.abs(Number(fis.cari_bakiye_sonra || 0)))}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                      <button
-                        type="button"
-                        onClick={() => fisPdfAc(fis)}
-                        className="rounded-full bg-slate-100 px-3 py-2 text-xs font-black text-slate-700"
-                      >
-                        PDF
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fisiWhatsappIleGonder(fis)}
-                        className="rounded-full bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700"
-                      >
-                        WhatsApp
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => fistenYeniGirisAc(fis)}
-                        className="rounded-full bg-violet-50 px-3 py-2 text-xs font-black text-violet-700"
-                      >
-                        Kopyala
-                      </button>
-                      <button
-                        type="button"
-                        disabled={fis.durum === "iptal"}
-                        onClick={() => fisiDuzenlemeyeAc(fis)}
-                        className="rounded-full bg-amber-50 px-3 py-2 text-xs font-black text-amber-700 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        Düzenle
-                      </button>
-                      <button
-                        type="button"
-                        disabled={fis.durum === "iptal"}
-                        onClick={() => fisiIptalEt(fis)}
-                        className="rounded-full bg-red-50 px-3 py-2 text-xs font-black text-red-700 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        İptal
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </aside>
         </div>
+        ) : null}
 
         <section className="mt-6 rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.2em] text-violet-600">Fiş Hareketleri</p>
-              <h2 className="mt-2 text-2xl font-black tracking-[-0.05em]">Alış, satış ve düzenleme işlemleri</h2>
+              <h2 className="mt-2 text-2xl font-black tracking-[-0.05em]">Fiş listesi</h2>
               <p className="mt-2 text-sm font-bold text-slate-500">
                 Liste fiş tarihine göre sıralanır. Aktif fişler düzenlenebilir veya iptal edilebilir; iptal edilen fişin stok ve cari etkisi geri alınır.
               </p>
@@ -1923,6 +1797,9 @@ setForm({
             </div>
           </div>
 
+          <details className="onm-disclosure mt-5">
+            <summary>Listelenen fişlerin özeti</summary>
+            <div className="onm-disclosure-body">
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <div className="rounded-[1.5rem] bg-violet-50 p-4">
               <p className="text-xs font-black uppercase tracking-[0.12em] text-violet-500">Listelenen Satış</p>
@@ -1941,6 +1818,8 @@ setForm({
               <p className="mt-2 text-xl font-black">{listeFisleri.filter((fis) => fis.durum === "aktif").length}</p>
             </div>
           </div>
+            </div>
+          </details>
 
           <div className="mt-5 overflow-hidden rounded-[1.5rem] border border-slate-200">
             <div className="hidden grid-cols-[130px_110px_minmax(180px,1fr)_130px_130px_260px] bg-slate-50 px-4 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-slate-400 lg:grid">
@@ -1992,13 +1871,20 @@ setForm({
                   ) : null}
                 </div>
                 <p className="text-left text-base font-black text-slate-950 lg:text-right">{paraFormatla(Number(fis.genel_toplam || 0))}</p>
-                <div className="grid grid-cols-5 gap-2 lg:justify-end">
-                  <button type="button" onClick={() => fisPdfAc(fis)} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-black text-slate-700">PDF</button>
-                  <button type="button" onClick={() => fisiWhatsappIleGonder(fis)} className="rounded-full bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700">WP</button>
-                  <button type="button" onClick={() => fistenYeniGirisAc(fis)} className="rounded-full bg-violet-50 px-3 py-2 text-xs font-black text-violet-700">Kopya</button>
-                  <button type="button" disabled={fis.durum === "iptal"} onClick={() => fisiDuzenlemeyeAc(fis)} className="rounded-full bg-amber-50 px-3 py-2 text-xs font-black text-amber-700 disabled:cursor-not-allowed disabled:opacity-40">Düzenle</button>
-                  <button type="button" disabled={fis.durum === "iptal"} onClick={() => fisiIptalEt(fis)} className="rounded-full bg-red-50 px-3 py-2 text-xs font-black text-red-700 disabled:cursor-not-allowed disabled:opacity-40">İptal</button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button type="button" onClick={() => fisPdfAc(fis)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">PDF</button>
+                  <button type="button" disabled={fis.durum === "iptal"} onClick={() => fisiDuzenlemeyeAc(fis)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-40">Düzenle</button>
+                  <details className="relative">
+                    <summary className="cursor-pointer list-none rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">Diğer ▾</summary>
+                    <div className="absolute right-0 top-full z-20 mt-1 flex min-w-36 flex-col gap-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+                      <button type="button" onClick={() => fisiWhatsappIleGonder(fis)} className="rounded px-3 py-2 text-left text-xs hover:bg-slate-50">WhatsApp</button>
+                      <button type="button" onClick={() => fistenYeniGirisAc(fis)} className="rounded px-3 py-2 text-left text-xs hover:bg-slate-50">Kopyala</button>
+                      <button type="button" disabled={fis.durum === "iptal"} onClick={() => fisiIptalEt(fis)} className="rounded px-3 py-2 text-left text-xs text-red-700 hover:bg-red-50 disabled:opacity-40">İptal et</button>
+                    </div>
+                  </details>
                 </div>
+              </div>
+            ))}                </div>
               </div>
             ))}
           </div>
