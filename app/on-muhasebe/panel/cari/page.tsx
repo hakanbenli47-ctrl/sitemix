@@ -31,19 +31,13 @@ type CariHesap = {
   tc_kimlik_no: string | null;
   acilis_bakiyesi: number;
   acilis_bakiye_tipi: AcilisBakiyeTipi;
+  bakiye: number;
   vade_gunu: number;
   risk_limiti: number;
   notlar: string | null;
   aktif: boolean;
   created_at: string;
   updated_at: string;
-};
-
-type CariHareket = {
-  cari_id: string;
-  borc_tutar: number;
-  alacak_tutar: number;
-  durum: "aktif" | "iptal";
 };
 
 type CariForm = {
@@ -172,31 +166,11 @@ function paraFormatla(value: number) {
   }).format(value);
 }
 
-function acilisBakiyesiEtkisi(cari: CariHesap) {
-  if (cari.acilis_bakiye_tipi === "borclu") {
-    return Number(cari.acilis_bakiyesi || 0);
-  }
-
-  if (cari.acilis_bakiye_tipi === "alacakli") {
-    return -Number(cari.acilis_bakiyesi || 0);
-  }
-
-  return 0;
-}
-
-function bakiyeBilgisiHesapla(
-  cari: CariHesap,
-  hareketler: CariHareket[],
-): BakiyeBilgisi {
-  const hareketBakiyesi = hareketler
-    .filter((hareket) => hareket.cari_id === cari.id && hareket.durum === "aktif")
-    .reduce(
-      (toplam, hareket) =>
-        toplam + Number(hareket.borc_tutar || 0) - Number(hareket.alacak_tutar || 0),
-      0,
-    );
-
-  const bakiye = acilisBakiyesiEtkisi(cari) + hareketBakiyesi;
+// Cari ve Raporlar ekranı aynı kaynak bakiyeyi (cari_hesaplar.bakiye) göstermeli.
+// Kasa tahsilatı ve fiş kaydında bu alan güncelleniyor.
+// Cari hareketlerini istemcide yeniden toplamak, eksik kayıt/limit nedeniyle farklı değer gösterebiliyor.
+function bakiyeBilgisiHesapla(cari: CariHesap): BakiyeBilgisi {
+  const bakiye = Number(cari.bakiye || 0);
 
   if (bakiye > 0) {
     return { bakiye, etiket: "Tahsil Edilecek" };
@@ -387,7 +361,6 @@ export default function CariPage() {
   const [company, setCompany] = useState<Company | null>(null);
   const [isOwner, setIsOwner] = useState(false);
   const [cariler, setCariler] = useState<CariHesap[]>([]);
-  const [hareketler, setHareketler] = useState<CariHareket[]>([]);
   const [form, setForm] = useState<CariForm>(bosForm);
   const [duzenlenenCariId, setDuzenlenenCariId] = useState<string | null>(null);
   const [arama, setArama] = useState("");
@@ -404,10 +377,10 @@ export default function CariPage() {
 
   const bakiyeHaritasi = useMemo(() => {
     return cariler.reduce<Record<string, BakiyeBilgisi>>((acc, cari) => {
-      acc[cari.id] = bakiyeBilgisiHesapla(cari, hareketler);
+      acc[cari.id] = bakiyeBilgisiHesapla(cari);
       return acc;
     }, {});
-  }, [cariler, hareketler]);
+  }, [cariler]);
 
   const ozet = useMemo(() => {
     return cariler.reduce(
@@ -513,7 +486,7 @@ export default function CariPage() {
       const { data: cariData, error: cariError } = await supabaseClient
         .from("cari_hesaplar")
         .select(
-          "id, company_id, cari_kodu, cari_turu, unvan, yetkili_adi, telefon, eposta, adres, il, ilce, vergi_dairesi, vergi_no, tc_kimlik_no, acilis_bakiyesi, acilis_bakiye_tipi, vade_gunu, risk_limiti, notlar, aktif, created_at, updated_at",
+          "id, company_id, cari_kodu, cari_turu, unvan, yetkili_adi, telefon, eposta, adres, il, ilce, vergi_dairesi, vergi_no, tc_kimlik_no, acilis_bakiyesi, acilis_bakiye_tipi, bakiye, vade_gunu, risk_limiti, notlar, aktif, created_at, updated_at",
         )
         .eq("company_id", companyData.id)
         .is("deleted_at", null)
@@ -523,19 +496,8 @@ export default function CariPage() {
         throw new Error("Cari listesi alınamadı.");
       }
 
-      const { data: hareketData, error: hareketError } = await supabaseClient
-        .from("cari_hareketleri")
-        .select("cari_id, borc_tutar, alacak_tutar, durum")
-        .eq("company_id", companyData.id)
-        .eq("durum", "aktif");
-
-      if (hareketError) {
-        throw new Error("Cari hareketleri alınamadı.");
-      }
-
       setCompany(companyData as Company);
       setCariler((cariData || []) as CariHesap[]);
-      setHareketler((hareketData || []) as CariHareket[]);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Cari ekranı yüklenirken hata oluştu.",
