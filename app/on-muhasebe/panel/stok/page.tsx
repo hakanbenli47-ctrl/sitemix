@@ -1179,7 +1179,7 @@ export default function StokPage() {
             </button>
             {canManageStock ? (
               <>
-            <details className="relative hidden sm:block">
+            <details className="relative">
               <summary className="min-h-11 cursor-pointer list-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700">Diğer işlemler ▾</summary>
               <div className="absolute right-0 top-full z-30 mt-1 grid min-w-48 gap-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
                 <button type="button" onClick={topluUrunAcKapat} className="rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100">Toplu Ürün Girişi</button>
