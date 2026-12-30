@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+import "./classic.css";
 import {
   buildYearScopedUrl,
   getBrowserWorkYear,
@@ -55,6 +57,15 @@ type CachedBootstrap = {
 const BOOTSTRAP_CACHE_TTL_MS = 2 * 60 * 1000;
 const BOOTSTRAP_STALE_CACHE_TTL_MS = 10 * 60 * 1000;
 const BOOTSTRAP_CACHE_PREFIX = "onMuhasebeBootstrap";
+
+const classicModuleLinks = [
+  { href: "/on-muhasebe/panel", label: "Genel Bakış", permission: "dashboard" },
+  { href: "/on-muhasebe/panel/cari", label: "Cari Hesaplar", permission: "cari" },
+  { href: "/on-muhasebe/panel/stok", label: "Stok", permission: "stok" },
+  { href: "/on-muhasebe/panel/kasa", label: "Kasa", permission: "kasa" },
+  { href: "/on-muhasebe/panel/fatura-fis", label: "Fişler", permission: "fatura" },
+  { href: "/on-muhasebe/panel/rapor", label: "Raporlar", permission: "rapor" },
+] as const;
 
 const pathPermissions = [
   ["/on-muhasebe/panel/cari", "cari"],
@@ -150,6 +161,8 @@ export default function OnMuhasebePanelLayout({
   const pathname = usePathname();
   const [state, setState] = useState<GuardState>("checking");
   const [message, setMessage] = useState("");
+  const [visibleModules, setVisibleModules] = useState<string[]>([]);
+  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -203,6 +216,12 @@ export default function OnMuhasebePanelLayout({
 
       if (!isMounted) return;
 
+      setVisibleModules(
+        classicModuleLinks
+          .filter((item) => result.permissions?.[item.permission])
+          .map((item) => item.permission),
+      );
+      setIsOwner(result.isOwner);
       setState("allowed");
     }
 
@@ -270,7 +289,41 @@ export default function OnMuhasebePanelLayout({
   }, [pathname]);
 
   if (state === "allowed") {
-    return <>{children}</>;
+    return (
+      <div className="onm-classic">
+        <nav aria-label="Ön muhasebe bölümleri" className="onm-module-nav">
+          <div className="onm-module-nav-inner">
+            {classicModuleLinks
+              .filter((item) => visibleModules.includes(item.permission))
+              .map((item) => {
+                const active =
+                  pathname === item.href ||
+                  (item.href !== "/on-muhasebe/panel" && pathname.startsWith(item.href + "/"));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={active ? "onm-module-link onm-module-link-active" : "onm-module-link"}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            {isOwner ? (
+              <Link
+                href="/on-muhasebe/panel/ayarlar"
+                aria-current={pathname.startsWith("/on-muhasebe/panel/ayarlar") ? "page" : undefined}
+                className={pathname.startsWith("/on-muhasebe/panel/ayarlar") ? "onm-module-link onm-module-link-active" : "onm-module-link"}
+              >
+                Ayarlar
+              </Link>
+            ) : null}
+          </div>
+        </nav>
+        {children}
+      </div>
+    );
   }
 
   if (state === "error") {
