@@ -113,3 +113,46 @@ test("kuruş hesaplarında ondalık hatası oluşmaz", () => {
   assert.equal(ozet.tahsilat, 0.3);
   assert.equal(ozet.kalanBakiye, 0);
 });
+
+test("kasadan alınan para cari hareket türü farklı olsa da PDF tahsilatında görünür", () => {
+  const rows = [
+    hareket("2026-12-29", "satis", 2000, 0),
+    hareket(tarih, "satis", 3000, 0, "SAT-001"),
+    hareket(tarih, "kasa_tahsilat", 0, 1000),
+  ];
+  const kasa = [{ hareket_turu: "tahsilat", tutar: 1000 }];
+  const ozet = pdfBakiyeOzetiniHesapla(satis, 0, "borc_yok", rows, kasa);
+  assert.equal(ozet.oncekiBakiye, 2000);
+  assert.equal(ozet.tahsilat, 1000);
+  assert.equal(ozet.digerIslemler, 0);
+  assert.equal(ozet.kalanBakiye, 4000);
+});
+
+test("kasadan alınan tahsilat cari hareketine de işlendiyse iki kez düşmez", () => {
+  const rows = [
+    hareket(tarih, "satis", 3000, 0, "SAT-001"),
+    hareket(tarih, "tahsilat", 0, 600),
+    hareket(tarih, "tahsilat", 0, 400),
+  ];
+  const kasa = [
+    { hareket_turu: "tahsilat", tutar: 600 },
+    { hareket_turu: "tahsilat", tutar: 400 },
+  ];
+  const ozet = pdfBakiyeOzetiniHesapla(satis, 2000, "borclu", rows, kasa);
+  assert.equal(ozet.tahsilat, 1000);
+  assert.equal(ozet.kalanBakiye, 4000);
+  assert.equal(ozet.digerIslemler, 0);
+});
+
+test("kasadan yapılan ödeme PDF'de ödeme satırına düşer", () => {
+  const fis = { ...satis, fis_turu: "alis", fis_no: "ALI-001", genel_toplam: 500 };
+  const rows = [
+    hareket(tarih, "alis", 0, 500, "ALI-001"),
+    hareket(tarih, "kasa_odeme", 200, 0),
+  ];
+  const kasa = [{ hareket_turu: "odeme", tutar: 200 }];
+  const ozet = pdfBakiyeOzetiniHesapla(fis, 1000, "alacakli", rows, kasa);
+  assert.equal(ozet.odeme, 200);
+  assert.equal(ozet.digerIslemler, 0);
+  assert.equal(ozet.kalanBakiye, -1300);
+});

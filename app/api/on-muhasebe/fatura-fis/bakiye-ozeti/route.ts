@@ -4,6 +4,7 @@ import {
   pdfBakiyeOzetiniHesapla,
   type PdfCariHareket,
   type PdfFisBilgisi,
+  type PdfKasaHareket,
 } from "@/lib/onMuhasebe/fisPdfBakiye";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -82,11 +83,39 @@ export async function GET(request: Request) {
       }
     }
 
+    // Tahsilat/ödeme ayrı kasa modülünden kaydedilir. PDF'de bu satırları
+    // cari hareket türüne göre tahmin etmek yerine doğrudan kasa kayıtlarından al.
+    const kasaHareketleri: PdfKasaHareket[] = [];
+    for (let offset = 0; offset < 100_000; offset += sayfaBoyutu) {
+      const { data, error } = await supabaseAdmin
+        .from("kasa_hareketleri")
+        .select("hareket_turu, tutar")
+        .eq("company_id", context.company.id)
+        .eq("cari_id", fis.cari_id)
+        .eq("durum", "tamamlandi")
+        .eq("islem_tarihi", fis.fis_tarihi)
+        .in("hareket_turu", ["tahsilat", "odeme"])
+        .order("id", { ascending: true })
+        .range(offset, offset + sayfaBoyutu - 1);
+
+      if (error) throw error;
+      const sayfa = (data || []) as PdfKasaHareket[];
+      kasaHareketleri.push(...sayfa);
+      if (sayfa.length < sayfaBoyutu) break;
+      if (offset + sayfaBoyutu >= 100_000) {
+        return NextResponse.json(
+          { message: "Kasa hareket sayısı çok fazla. Eksik tahsilat göstermek yerine PDF oluşturulmadı." },
+          { status: 422 },
+        );
+      }
+    }
+
     const ozet = pdfBakiyeOzetiniHesapla(
       fis,
       Number(cari.acilis_bakiyesi ?? 0),
       cari.acilis_bakiye_tipi || "borc_yok",
       hareketler,
+      kasaHareketleri,
     );
 
     return NextResponse.json(
