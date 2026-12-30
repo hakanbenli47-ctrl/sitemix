@@ -1,0 +1,89 @@
+/* Ön muhasebe: işlem odaklı, sade ve tutarlı arayüz katmanı. */
+.onm-classic { min-height: 100vh; background: #f8fafc; color: #182235; }
+.onm-module-nav {
+  position: relative;
+  z-index: 30;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+}
+.onm-module-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 0.45rem 1.25rem;
+}
+.onm-module-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.95rem;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: color 0.15s, background-color 0.15s;
+}
+.onm-module-link:hover, .onm-module-link:focus-visible {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.onm-module-link-active, .onm-module-link-active:hover {
+  color: #0f172a;
+  background: #e8edf4;
+}
+.onm-classic main { background-color: #f8fafc; }
+.onm-classic main .shadow-xl,
+.onm-classic main .shadow-lg {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
+}
+.onm-classic main .rounded-\[2rem\],
+.onm-classic main .rounded-\[1\.75rem\],
+.onm-classic main .rounded-\[1\.7rem\],
+.onm-classic main .rounded-\[1\.6rem\],
+.onm-classic main .rounded-\[1\.5rem\] { border-radius: 0.85rem; }
+.onm-classic main button:focus-visible,
+.onm-classic main a:focus-visible,
+.onm-classic main summary:focus-visible,
+.onm-classic main input:focus-visible,
+.onm-classic main select:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+.onm-compact-hero {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.85rem;
+  background: white;
+  color: #0f172a;
+}
+.onm-compact-hero h1 { font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.2; }
+.onm-disclosure {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow: hidden;
+}
+.onm-disclosure > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.9rem 1.15rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.onm-disclosure > summary::-webkit-details-marker { display: none; }
+.onm-disclosure > summary::after { content: "＋"; color: #64748b; }
+.onm-disclosure[open] > summary { border-bottom: 1px solid #e2e8f0; }
+.onm-disclosure[open] > summary::after { content: "−"; }
+.onm-disclosure-body { padding: 0.9rem 1.1rem 1.15rem; }
+@media (min-width: 1024px) { .onm-module-nav-inner { padding-inline: 2rem; } }
+@media print { .onm-module-nav { display: none; } }
