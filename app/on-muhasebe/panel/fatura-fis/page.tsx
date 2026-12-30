@@ -109,6 +109,17 @@ type KayitliFis = {
   kalemler?: KayitliFisKalemi[];
 };
 
+type FisPdfBakiyeOzeti = {
+  tarih: string;
+  oncekiBakiye: number;
+  fisEtkisi: number;
+  digerIslemler: number;
+  tahsilat: number;
+  odeme: number;
+  kalanBakiye: number;
+  durum: "aktif" | "iptal";
+};
+
 type RpcFisSonucu = {
   id: string;
   fis_no: string;
@@ -989,7 +1000,7 @@ export default function FaturaFisPage() {
       .join("\n");
   }
 
-  function fisHtmlOlustur(fis: KayitliFis) {
+  function fisHtmlOlustur(fis: KayitliFis, ozet: FisPdfBakiyeOzeti) {
     const kalemler = fis.kalemler || [];
     const hazirlayanAdi = belgeHazirlayanAdi();
 
@@ -1020,6 +1031,12 @@ export default function FaturaFisPage() {
             .toplamlar { margin-top: 18px; margin-left: auto; width: 340px; border: 1px solid #d1d5db; }
             .toplam-satir { display: flex; justify-content: space-between; gap: 16px; padding: 11px 13px; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
             .toplam-satir:last-child { border-bottom: 0; background: #111827; color: #fff; font-size: 15px; }
+            .bakiye-ozeti { margin-top: 22px; border: 1px solid #9ca3af; break-inside: avoid; }
+            .bakiye-ozeti h2 { margin: 0; padding: 12px 14px; background: #f3f4f6; font-size: 15px; }
+            .bakiye-satir { display: flex; justify-content: space-between; gap: 18px; padding: 9px 14px; border-top: 1px solid #e5e7eb; font-size: 13px; }
+            .bakiye-satir strong { white-space: nowrap; }
+            .bakiye-kalan { background: #111827; color: white; font-size: 16px; font-weight: 800; }
+            .bakiye-notu { margin: 0; padding: 10px 14px; font-size: 10px; line-height: 1.5; color: #4b5563; }
             .not { margin-top: 18px; border: 1px solid #e5e7eb; background: #f9fafb; padding: 12px; font-size: 12px; }
             .imza { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 34px; }
             .imza-kutu { border: 1px solid #d1d5db; padding: 18px; min-height: 116px; }
@@ -1050,8 +1067,8 @@ export default function FaturaFisPage() {
             <div class="bilgiler">
               <div class="bilgi"><small>Cari</small><strong>${htmlEscape(fis.cari?.unvan || "-")}</strong></div>
               <div class="bilgi"><small>Cari Kodu</small><strong>${htmlEscape(fis.cari?.cari_kodu || "-")}</strong></div>
-              <div class="bilgi"><small>Önceki Bakiye</small><strong>${htmlEscape(cariBakiyeEtiketi(Number(fis.cari_bakiye_once || 0)))} ${htmlEscape(paraFormatla(Math.abs(Number(fis.cari_bakiye_once || 0))))}</strong></div>
-              <div class="bilgi"><small>Yeni Bakiye</small><strong>${htmlEscape(cariBakiyeEtiketi(Number(fis.cari_bakiye_sonra || 0)))} ${htmlEscape(paraFormatla(Math.abs(Number(fis.cari_bakiye_sonra || 0))))}</strong></div>
+              <div class="bilgi"><small>Eski Bakiye (Gün Başı)</small><strong>${htmlEscape(cariBakiyeEtiketi(ozet.oncekiBakiye))} ${htmlEscape(paraFormatla(Math.abs(ozet.oncekiBakiye)))}</strong></div>
+              <div class="bilgi"><small>Kalan Bakiye (Gün Sonu)</small><strong>${htmlEscape(cariBakiyeEtiketi(ozet.kalanBakiye))} ${htmlEscape(paraFormatla(Math.abs(ozet.kalanBakiye)))}</strong></div>
             </div>
 
             <table>
@@ -1085,6 +1102,17 @@ export default function FaturaFisPage() {
               <div class="toplam-satir"><span>Ara Toplam</span><strong>${htmlEscape(paraFormatla(Number(fis.ara_toplam || 0)))}</strong></div>
               <div class="toplam-satir"><span>KDV Toplam</span><strong>${htmlEscape(paraFormatla(Number(fis.kdv_toplam || 0)))}</strong></div>
               <div class="toplam-satir"><span>Genel Toplam</span><strong>${htmlEscape(paraFormatla(Number(fis.genel_toplam || 0)))}</strong></div>
+            </div>
+
+            <div class="bakiye-ozeti">
+              <h2>Cari Hesap Özeti · ${htmlEscape(tarihFormatla(ozet.tarih))}</h2>
+              <div class="bakiye-satir"><span>Eski Bakiye (Gün Başı)</span><strong>${htmlEscape(paraFormatla(ozet.oncekiBakiye))}</strong></div>
+              <div class="bakiye-satir"><span>${fis.fis_turu === "satis" ? "Bu Satış Fişi" : "Bu Alış Fişi"}${ozet.durum === "iptal" ? " (İptal · Bakiye Etkisi Yok)" : ""}</span><strong>${htmlEscape(paraFormatla(ozet.fisEtkisi))}</strong></div>
+              ${ozet.digerIslemler !== 0 ? `<div class="bakiye-satir"><span>Aynı Gün Diğer Cari İşlemler</span><strong>${htmlEscape(paraFormatla(ozet.digerIslemler))}</strong></div>` : ""}
+              <div class="bakiye-satir"><span>Aynı Gün Tahsilat (−)</span><strong>${htmlEscape(paraFormatla(-ozet.tahsilat))}</strong></div>
+              ${fis.fis_turu === "alis" || ozet.odeme > 0 ? `<div class="bakiye-satir"><span>Aynı Gün Ödeme (+)</span><strong>${htmlEscape(paraFormatla(ozet.odeme))}</strong></div>` : ""}
+              <div class="bakiye-satir bakiye-kalan"><span>Kalan Toplam Bakiye (Gün Sonu)</span><strong>${htmlEscape(paraFormatla(ozet.kalanBakiye))}</strong></div>
+              <p class="bakiye-notu">Bu özet, fiş tarihindeki aktif cari hareketlerinin gün sonu durumudur. Tahsilat tutarı yalnızca bu fişe değil, carinin aynı gün kayıtlı tüm tahsilatlarına aittir. Pozitif bakiye tahsil edilecek; negatif bakiye ödenecek tutarı belirtir.</p>
             </div>
 
             ${fis.aciklama ? `<div class="not"><strong>Not:</strong> ${htmlEscape(fis.aciklama)}</div>` : ""}
@@ -1126,6 +1154,34 @@ export default function FaturaFisPage() {
     };
   }
 
+  async function fisPdfBakiyeOzetiniGetir(fisId: string): Promise<FisPdfBakiyeOzeti> {
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+      throw new Error("Oturum bilgisi alınamadı. Lütfen tekrar giriş yapın.");
+    }
+
+    const response = await fetch(
+      `/api/on-muhasebe/fatura-fis/bakiye-ozeti?fisId=${encodeURIComponent(fisId)}`,
+      {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store",
+      },
+    );
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok || !payload?.ozet) {
+      throw new Error(
+        typeof payload?.message === "string" ? payload.message : "Cari bakiye özeti alınamadı.",
+      );
+    }
+
+    return payload.ozet as FisPdfBakiyeOzeti;
+  }
+
   async function fisPdfAc(fis: KayitliFis) {
     setErrorMessage("");
 
@@ -1141,10 +1197,13 @@ export default function FaturaFisPage() {
     pencere.document.close();
 
     try {
-      const guncelFis = await fisKalemleriniYukle(fis);
+      const [guncelFis, bakiyeOzeti] = await Promise.all([
+        fisKalemleriniYukle(fis),
+        fisPdfBakiyeOzetiniGetir(fis.id),
+      ]);
 
       pencere.document.open();
-      pencere.document.write(fisHtmlOlustur(guncelFis));
+      pencere.document.write(fisHtmlOlustur(guncelFis, bakiyeOzeti));
       pencere.document.close();
       pencere.focus();
 
