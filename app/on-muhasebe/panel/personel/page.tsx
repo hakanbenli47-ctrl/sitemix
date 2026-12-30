@@ -128,6 +128,7 @@ async function readApiResult(response: Response) {
 export default function OnMuhasebePersonelPage() {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
+  const [formAcik, setFormAcik] = useState(false);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -210,6 +211,7 @@ export default function OnMuhasebePersonelPage() {
   }
 
   function editStaff(item: Staff) {
+    setFormAcik(true);
     setSelectedStaffId(item.id);
     setFullName(item.fullName);
     setPhone(item.phone || "");
@@ -260,8 +262,9 @@ export default function OnMuhasebePersonelPage() {
       }
 
       setStaff(result.staff || []);
-      setMessage(result.message || "Personel kaydedildi.");
       resetForm();
+      setMessage(result.message || "Personel kaydedildi.");
+      setFormAcik(false);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "Personel kaydedilemedi.",
@@ -319,7 +322,9 @@ export default function OnMuhasebePersonelPage() {
           </div>
         ) : null}
 
-        <div className="mt-5 grid gap-3 rounded-2xl bg-white p-5 shadow-sm sm:grid-cols-[1fr_auto] sm:items-center">
+        <details className="onm-disclosure mt-5">
+          <summary>Personel ücretlendirme özeti</summary>
+          <div className="onm-disclosure-body grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.18em] text-indigo-600">
               Personel Paketi
@@ -331,9 +336,18 @@ export default function OnMuhasebePersonelPage() {
           <div className="rounded-2xl bg-slate-100 px-5 py-4 text-sm font-black text-slate-950">
             {activeStaffCount} x {formatMoney(STAFF_MONTHLY_PRICE)} = {formatMoney(staffMonthlyTotal)} / ay
           </div>
-        </div>
+          </div>
+        </details>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
+          <div><h2 className="text-lg font-bold">Personel Listesi</h2><p className="text-xs text-slate-500">{staff.length} kayıt</p></div>
+          <button type="button" onClick={() => { if (formAcik) { setFormAcik(false); resetForm(); } else { resetForm(); setFormAcik(true); } }}
+            className="rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800">
+            {formAcik ? "Formu Kapat" : "+ Personel Ekle"}
+          </button>
+        </div>
+        <div className="mt-4 space-y-5">
+          {formAcik ? (
           <form
             onSubmit={handleSubmit}
             className="border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
@@ -415,8 +429,8 @@ export default function OnMuhasebePersonelPage() {
               </label>
             </div>
 
-            <div className="mt-6">
-              <p className="text-sm font-black">Modül Yetkileri</p>
+            <details className="onm-disclosure mt-6" open>
+              <summary>Modül Yetkileri</summary>
               <div className="mt-3 divide-y divide-slate-200 border border-slate-200">
                 {permissionItems.map((item) => (
                   <button
@@ -444,7 +458,7 @@ export default function OnMuhasebePersonelPage() {
                   </button>
                 ))}
               </div>
-            </div>
+            </details>
 
             <button
               type="submit"
@@ -458,6 +472,7 @@ export default function OnMuhasebePersonelPage() {
                   : "Personeli Oluştur"}
             </button>
           </form>
+          ) : null}
 
           <div className="border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-200 p-5">
