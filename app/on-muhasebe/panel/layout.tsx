@@ -311,6 +311,15 @@ export default function OnMuhasebePanelLayout({
                 );
               })}
             {isOwner ? (
+              <>
+                <Link href="/on-muhasebe/panel/personel"
+                  aria-current={pathname.startsWith("/on-muhasebe/panel/personel") ? "page" : undefined}
+                  className={pathname.startsWith("/on-muhasebe/panel/personel") ? "onm-module-link onm-module-link-active" : "onm-module-link"}
+                >Personel</Link>
+                <Link href="/on-muhasebe/panel/yedekleme"
+                  aria-current={pathname.startsWith("/on-muhasebe/panel/yedekleme") ? "page" : undefined}
+                  className={pathname.startsWith("/on-muhasebe/panel/yedekleme") ? "onm-module-link onm-module-link-active" : "onm-module-link"}
+                >Yedekleme</Link>
               <Link
                 href="/on-muhasebe/panel/ayarlar"
                 aria-current={pathname.startsWith("/on-muhasebe/panel/ayarlar") ? "page" : undefined}
@@ -318,6 +327,7 @@ export default function OnMuhasebePanelLayout({
               >
                 Ayarlar
               </Link>
+              </>
             ) : null}
           </div>
         </nav>
