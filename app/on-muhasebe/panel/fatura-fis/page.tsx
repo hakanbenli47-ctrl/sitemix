@@ -443,7 +443,7 @@ export default function FaturaFisPage() {
     if (form.cari_id) return [];
 
     const arama = metniAraFormatinaCevir(cariArama);
-    if (!arama) return tipeGore.slice(0, 8);
+    if (!arama) return [];
 
     const kelimeler = arama.split(" ").filter(Boolean);
 
@@ -1558,8 +1558,10 @@ setForm({
                           </button>
                         ))}
 
-                        {filtreliCariler.length === 0 ? (
-                          <p className="rounded-[1.1rem] bg-white p-3 text-sm font-bold text-slate-400">Uygun cari bulunamadı.</p>
+                        {cariArama.trim() && filtreliCariler.length === 0 ? (
+                          <p className="rounded-lg bg-white p-3 text-sm text-slate-500">Aramaya uygun cari bulunamadı.</p>
+                        ) : !cariArama.trim() ? (
+                          <p className="text-xs text-slate-500">Cari seçmek için isim veya kod yazın.</p>
                         ) : null}
                       </div>
                     </div>
