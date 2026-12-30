@@ -1819,7 +1819,7 @@ setForm({
             </div>
           </details>
 
-          <div className="mt-5 overflow-hidden rounded-[1.5rem] border border-slate-200">
+          <div className="mt-5 overflow-visible rounded-[1.5rem] border border-slate-200">
             <div className="hidden grid-cols-[130px_110px_minmax(180px,1fr)_130px_130px_260px] bg-slate-50 px-4 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-slate-400 lg:grid">
               <span>Fiş No</span>
               <span>Tarih</span>
