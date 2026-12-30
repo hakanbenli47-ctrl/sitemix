@@ -1179,20 +1179,13 @@ export default function StokPage() {
             </button>
             {canManageStock ? (
               <>
-            <button
-              type="button"
-              onClick={topluUrunAcKapat}
-              className="hidden min-h-11 items-center justify-center rounded-full bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-slate-800 sm:inline-flex"
-            >
-              Toplu Ürün
-            </button>
-            <button
-              type="button"
-              onClick={() => stokHareketiAc()}
-              className="hidden min-h-11 items-center justify-center rounded-full bg-slate-100 px-5 text-xs font-black text-slate-950 transition hover:bg-slate-200 sm:inline-flex"
-            >
-              Stok Hareketi
-            </button>
+            <details className="relative hidden sm:block">
+              <summary className="min-h-11 cursor-pointer list-none rounded-lg border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700">Diğer işlemler ▾</summary>
+              <div className="absolute right-0 top-full z-30 mt-1 grid min-w-48 gap-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
+                <button type="button" onClick={topluUrunAcKapat} className="rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100">Toplu Ürün Girişi</button>
+                <button type="button" onClick={() => stokHareketiAc()} className="rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100">Stok Hareketi</button>
+              </div>
+            </details>
             <button
               type="button"
               onClick={yeniUrunAc}
@@ -1207,43 +1200,17 @@ export default function StokPage() {
       </header>
 
       <section className="mx-auto max-w-7xl px-5 py-6 lg:px-8 lg:py-8">
-        <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl shadow-slate-300 sm:p-8">
-          <div className="absolute right-[-90px] top-[-90px] h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl" />
-          <div className="absolute bottom-[-110px] left-[-80px] h-64 w-64 rounded-full bg-cyan-500/20 blur-3xl" />
-
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-white/40">
-                Stok ve Hizmet Kartları
-              </p>
-              <h1 className="mt-3 text-3xl font-black tracking-[-0.05em] sm:text-5xl">
-                Ürün, hizmet ve stok takibi
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm font-bold leading-6 text-white/60">
-                Ürün kartı, hizmet kartı, kategori, alış fiyatı, satış fiyatı,
-                mevcut stok, kritik stok ve manuel stok hareketleri bu alandan
-                yönetilir.
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:min-w-[460px]">
-              <div className="rounded-[1.35rem] bg-white/10 p-4">
-                <p className="text-xs font-black text-white/40">Tahmini Stok Değeri</p>
-                <p className="mt-2 text-2xl font-black text-white">
-                  {paraFormatla(ozet.stokDegeri)}
-                </p>
-              </div>
-              <div className="rounded-[1.35rem] bg-white/10 p-4">
-                <p className="text-xs font-black text-white/40">Kritik Stok</p>
-                <p className="mt-2 text-2xl font-black text-white">
-                  {ozet.kritik} ürün
-                </p>
-              </div>
-            </div>
+        <div className="onm-compact-hero flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div><h1 className="font-bold">Ürün ve Hizmetler</h1><p className="mt-1 text-sm text-slate-500">Stok kartları, fiyatlar ve mevcut miktarlar.</p></div>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <div><span className="block text-xs text-slate-500">Stok değeri</span><strong className="text-base">{paraFormatla(ozet.stokDegeri)}</strong></div>
+            <div><span className="block text-xs text-slate-500">Kritik stok</span><strong className="text-base text-red-700">{ozet.kritik} ürün</strong></div>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <details className="onm-disclosure mt-4">
+          <summary>Ürün ve hizmet sayıları</summary>
+          <div className="onm-disclosure-body grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-[1.6rem] bg-white p-5 shadow-lg shadow-slate-200">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">
               Toplam Kart
@@ -1276,7 +1243,8 @@ export default function StokPage() {
               {ozet.hizmet}
             </p>
           </div>
-        </div>
+          </div>
+        </details>
 
         {message ? (
           <div className="mt-5 rounded-[1.5rem] bg-emerald-50 p-4 text-sm font-black text-emerald-700">
@@ -1632,6 +1600,9 @@ export default function StokPage() {
           </div>
         ) : null}
 
+        <details className="onm-disclosure mt-5">
+          <summary>Kategoriler ve ürün grupları</summary>
+          <div className="onm-disclosure-body">
         <div className="mt-5 rounded-[2rem] bg-white p-5 shadow-xl shadow-slate-200 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -1689,6 +1660,9 @@ export default function StokPage() {
             )}
           </div>
         </div>
+
+          </div>
+        </details>
 
         {hareketFormAcik ? (
           <form
@@ -1860,6 +1834,9 @@ export default function StokPage() {
               </button>
             </div>
 
+            <details className="onm-disclosure mt-5">
+              <summary>Stok kartı kullanım bilgileri ve destek</summary>
+              <div className="onm-disclosure-body">
             <div className="mt-5 grid gap-3 rounded-[1.5rem] bg-cyan-50 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
               <p className="text-sm font-bold leading-6 text-cyan-900">
                 Ürün satılıyorsa “Ürün”, sadece hizmet bedeli girilecekse
@@ -1875,6 +1852,9 @@ export default function StokPage() {
                 Ürün eklerken destek al
               </a>
             </div>
+
+              </div>
+            </details>
 
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               <label className="grid gap-2">
@@ -2013,6 +1993,23 @@ export default function StokPage() {
               </label>
 
               <label className="grid gap-2">
+                <span className="text-xs font-black text-slate-500">Mevcut Stok</span>
+                <input
+                  inputMode="decimal"
+                  value={form.mevcut_stok}
+                  onChange={(event) =>
+                    formGuncelle("mevcut_stok", miktarGirisiTemizle(event.target.value))
+                  }
+                  disabled={form.urun_tipi === "hizmet"}
+                  className="min-h-12 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold outline-none transition focus:border-indigo-500 focus:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                  placeholder="0"
+                />
+              </label>
+
+              <details className="onm-disclosure md:col-span-2 lg:col-span-4">
+                <summary>Ek stok bilgileri · Maliyet, kritik stok, açıklama</summary>
+                <div className="onm-disclosure-body grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <label className="grid gap-2">
                 <span className="text-xs font-black text-slate-500">Maliyet Fiyatı</span>
                 <div className="relative">
                   <input
@@ -2031,20 +2028,6 @@ export default function StokPage() {
                     ₺
                   </span>
                 </div>
-              </label>
-
-              <label className="grid gap-2">
-                <span className="text-xs font-black text-slate-500">Mevcut Stok</span>
-                <input
-                  inputMode="decimal"
-                  value={form.mevcut_stok}
-                  onChange={(event) =>
-                    formGuncelle("mevcut_stok", miktarGirisiTemizle(event.target.value))
-                  }
-                  disabled={form.urun_tipi === "hizmet"}
-                  className="min-h-12 rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-bold outline-none transition focus:border-indigo-500 focus:bg-white disabled:cursor-not-allowed disabled:opacity-50"
-                  placeholder="0"
-                />
               </label>
 
               <label className="grid gap-2">
@@ -2070,6 +2053,8 @@ export default function StokPage() {
                   placeholder="Ürün / hizmet hakkında not"
                 />
               </label>
+                </div>
+              </details>
             </div>
 
             <label className="mt-5 flex items-center gap-3 rounded-[1.5rem] bg-slate-50 p-4 text-sm font-black text-slate-700">
@@ -2186,7 +2171,7 @@ export default function StokPage() {
             </div>
           ) : (
             <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[1120px] border-separate border-spacing-y-3 text-left">
+              <table className="w-full min-w-[1040px] border-separate border-spacing-y-1 text-left">
                 <thead>
                   <tr className="text-xs font-black uppercase tracking-[0.14em] text-slate-400">
                     <th className="px-4 py-2">Ürün / Hizmet</th>
